@@ -2,6 +2,7 @@ name: CI CrossVision
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -118,3 +119,21 @@ jobs:
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/crossvision-backend:${{ github.sha }}
             ${{ vars.DOCKERHUB_USERNAME }}/crossvision-backend:latest
+
+  release:
+    needs: package
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: dist
+      - name: Publier le JAR sur GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.jar --verify-tag --title "CrossVision $GITHUB_REF_NAME" --generate-notes
