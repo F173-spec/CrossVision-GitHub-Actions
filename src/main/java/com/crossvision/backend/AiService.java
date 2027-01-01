@@ -29,7 +29,7 @@ public class AiService {
                 .header("Content-Type", contentType == null ? "application/json" : contentType)
                 .method(method, body).build();
         var response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
-        if (response.statusCode() == 200 && method.equals("GET") &&
+        if (response.statusCode() == 201 && method.equals("GET") &&
                 (path.equals("/api/metrics") || path.equals("/api/alerts") || path.equals("/api/sessions"))) {
             repository.save(path.substring(5), response.body());
         }
